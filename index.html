@@ -109,7 +109,7 @@ html,body{background:#ece9f3!important}@media (prefers-color-scheme: dark){html,
 .br .chip.w { background: color-mix(in srgb, var(--win) 16%, transparent); color: var(--win); }
 .br .chip.l { background: color-mix(in srgb, var(--loss) 14%, transparent); color: var(--loss); }
 .br .chip.p { background: color-mix(in srgb, var(--wait) 16%, transparent); color: var(--wait); }
-.br .form { display: inline-flex; gap: 3px; }
+.br .form { display: inline-flex; flex-wrap: wrap; gap: 3px; max-width: 100%; }
 .br .form i { display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border-radius: 4px; font-size: .66rem; font-weight: 800; color: #fff; font-style: normal; }
 .br .form i.w { background: var(--win); } .br .form i.l { background: var(--loss); }
 
@@ -514,7 +514,7 @@ window.__DATA__ = {"players": [{"player": "Pourou", "league": "Premier League (�
           avg_odds: c.length ? Math.round(c.reduce((s, x) => s + Number(x.odds), 0) / c.length * 100 + 1e-6) / 100 : null,
           near_miss: c.filter(x => x.status === 'Έχασε' && Number(x.picks) - Number(x.picks_won) - Number(x.void_fails || 0) === 1).length,
           lost_fails: c.filter(x => x.status === 'Έχασε').reduce((s, x) => s + Number(x.picks) - Number(x.picks_won) - Number(x.void_fails || 0), 0),
-          form: c.slice(-8).map(x => x.status === 'Κέρδισε' ? 'Σ' : 'Λ').join(''),
+          form: c.map(x => x.status === 'Κέρδισε' ? 'Σ' : 'Λ').join(''),
           strong: best ? best.m : null, strong_score: best ? best.ok + '/' + best.n : null,
           weak: worst && worst.r < 1 && (!best || worst.m !== best.m) ? worst.m : null,
           weak_score: worst && worst.r < 1 && (!best || worst.m !== best.m) ? worst.ok + '/' + worst.n : null };
@@ -672,7 +672,7 @@ window.__DATA__ = {"players": [{"player": "Pourou", "league": "Premier League (�
 
   dash.calc('standings', {
     title: 'Η πορεία του καθενός',
-    description: 'Ανά παίκτη (επίσημες αγωνιστικές): κουπόνια, σωστά, λάθος, σημεία που βγήκαν, φόρμα των 5 τελευταίων και πόντοι (σωστό κουπόνι +1, χαμένο −1). Θέση κατά σωστά κουπόνια, σε ισοβαθμία κατά ποσοστό σημείων.',
+    description: 'Ανά παίκτη (επίσημες αγωνιστικές): κουπόνια, σωστά, λάθος, σημεία που βγήκαν, φόρμα σε όλες τις αγωνιστικές και πόντοι (σωστό κουπόνι +1, χαμένο −1). Θέση κατά σωστά κουπόνια, σε ισοβαθμία κατά ποσοστό σημείων.',
     inputs: ['players', 'coupons'],
     fn: (players, coupons) => {
       const done = coupons.filter(x => x.id !== 'template' && !x.test);
@@ -682,7 +682,7 @@ window.__DATA__ = {"players": [{"player": "Pourou", "league": "Premier League (�
         const picks = c.reduce((s, x) => s + Number(x.picks), 0);
         const picksWon = c.reduce((s, x) => s + Number(x.picks_won), 0);
         return { player: p.player, coupons: c.length, won: won, lost: c.length - won, picks: picks, picks_won: picksWon,
-          pick_rate: picks ? picksWon / picks : null, form: c.slice(-8).map(x => x.status === 'Κέρδισε' ? 'Σ' : 'Λ').join(''),
+          pick_rate: picks ? picksWon / picks : null, form: c.map(x => x.status === 'Κέρδισε' ? 'Σ' : 'Λ').join(''),
           points: won - (c.length - won) };
       }).sort((a, b) => b.won - a.won || (b.pick_rate || 0) - (a.pick_rate || 0) || b.points - a.points || a.player.localeCompare(b.player))
         .map((r, i) => Object.assign({ rank: i + 1 }, r));
